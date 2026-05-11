@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Culture Observer — Зріз культури офісу</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --card: #fafaf8;
+  --ink: #1a1a1a;
+  --ink2: #555550;
+  --ink3: #99998f;
+  --accent: #1a1a1a;
+  --tag-bg: #efefeb;
+  --tag-sel: #1a1a1a;
+  --tag-sel-text: #f5f4f0;
+  --border: #e2e1dc;
+  --progress: #1a1a1a;
+  --highlight: #d4e84a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px 28px 100px;
+}
+
+/* HEADER */
+.header {
+  margin-bottom: 52px;
+  animation: fadeUp 0.6s ease both;
+}
+
+.label-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 24px;
+}
+
+.label-dot {
+  width: 8px; height: 8px;
+  background: var(--ink); border-radius: 50%;
+}
+
+.label-text {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink2);
+}
+
+h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 600; line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+
+h1 em {
+  font-style: normal;
+  background: var(--highlight);
+  padding: 0 4px;
+}
+
+.subtitle {
+  font-size: 15px; color: var(--ink2);
+  line-height: 1.65; max-width: 480px;
+  font-weight: 300;
+}
+
+/* PROGRESS */
+.prog-wrap {
+  margin-bottom: 44px;
+  animation: fadeUp 0.6s 0.08s ease both;
+}
+
+.prog-row {
+  display: flex; justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--ink3);
+  margin-bottom: 8px;
+}
+
+.prog-track {
+  height: 2px; background: var(--border);
+  border-radius: 1px; overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%; background: var(--progress);
+  border-radius: 1px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* STEPS */
+.step { display: none; }
+.step.active { display: block; animation: fadeUp 0.35s ease both; }
+
+/* QUESTION BLOCK */
+.q-block {
+  margin-bottom: 28px;
+}
+
+.q-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink3);
+  margin-bottom: 10px;
+}
+
+.q-text {
+  font-size: 19px; font-weight: 500;
+  line-height: 1.45; letter-spacing: -0.01em;
+  margin-bottom: 6px;
+}
+
+.q-hint {
+  font-size: 13px; color: var(--ink3);
+  font-weight: 300; margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+/* POLAR SCALE */
+.polar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+.polar-btn {
+  background: var(--tag-bg);
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  padding: 14px 6px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.18s;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+}
+
+.polar-btn .p-label {
+  font-size: 10px; font-weight: 500;
+  color: var(--ink2);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+.polar-btn .p-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 16px; font-weight: 500; color: var(--ink);
+}
+
+.polar-btn:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.polar-btn.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.polar-btn.selected .p-num,
+.polar-btn.selected .p-label {
+  color: var(--bg);
+}
+
+.polar-ends {
+  display: flex; justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px; color: var(--ink3);
+  font-weight: 300;
+}
+
+/* TAG CLOUD */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tag-btn {
+  background: var(--tag-bg);
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 14px; font-weight: 400;
+  color: var(--ink); cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.tag-btn:hover { border-color: var(--ink); background: var(--surface); }
+
+.tag-btn.selected {
+  background: var(--tag-sel);
+  color: var(--tag-sel-text);
+  border-color: var(--tag-sel);
+}
+
+/* SINGLE CHOICE */
+.choices { display: flex; flex-direction: column; gap: 8px; }
+
+.choice-btn {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 15px; color: var(--ink);
+  cursor: pointer; text-align: left;
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.choice-btn:hover { border-color: var(--ink); background: var(--surface); }
+.choice-btn.selected { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+
+/* MATRIX */
+.matrix { display: flex; flex-direction: column; gap: 2px; }
+
+.matrix-row {
+  display: grid;
+  grid-template-columns: 180px repeat(5, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.matrix-row:last-child { border-bottom: none; }
+
+.matrix-row.header-row {
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.matrix-label {
+  font-size: 13px; color: var(--ink);
+  font-weight: 400; line-height: 1.4;
+  padding-right: 8px;
+}
+
+.matrix-col-label {
+  text-align: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; color: var(--ink3);
+  letter-spacing: 0.05em;
+}
+
+.matrix-cell {
+  display: flex; align-items: center; justify-content: center;
+}
+
+.m-radio {
+  width: 20px; height: 20px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%; cursor: pointer;
+  transition: all 0.15s;
+  background: var(--tag-bg);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.m-radio:hover { border-color: var(--ink); background: var(--surface); }
+.m-radio.selected { background: var(--ink); border-color: var(--ink); }
+.m-radio.selected::after {
+  content: '';
+  width: 8px; height: 8px;
+  background: var(--bg); border-radius: 50%;
+}
+
+/* TEXTAREA */
+.open-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px; font-weight: 300;
+  resize: vertical; min-height: 110px;
+  line-height: 1.65;
+  transition: border-color 0.2s;
+}
+
+.open-input:focus { outline: none; border-color: var(--ink); }
+.open-input::placeholder { color: var(--ink3); }
+
+/* NAV */
+.nav {
+  display: flex; gap: 10px; margin-top: 32px;
+  align-items: center;
+}
+
+.btn-next {
+  background: var(--ink); color: var(--bg);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px; letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 14px 28px; border-radius: 8px; border: none;
+  cursor: pointer; transition: all 0.2s; flex: 1;
+}
+
+.btn-next:hover { opacity: 0.82; }
+.btn-next:disabled { opacity: 0.28; cursor: not-allowed; }
+
+.btn-back {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--ink2);
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  padding: 14px 18px; border-radius: 8px;
+  cursor: pointer; transition: all 0.2s;
+}
+
+.btn-back:hover { border-color: var(--ink); color: var(--ink); }
+
+/* DIVIDER */
+.divider {
+  border: none; border-top: 1px solid var(--border);
+  margin: 32px 0;
+}
+
+/* FINISH */
+.finish {
+  animation: fadeUp 0.5s ease both;
+  padding: 20px 0;
+}
+
+.finish-header {
+  margin-bottom: 40px;
+}
+
+.finish-tag {
+  display: inline-block;
+  background: var(--highlight);
+  color: var(--ink);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px; border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.finish h2 {
+  font-size: 28px; font-weight: 600;
+  letter-spacing: -0.02em; line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.finish p {
+  font-size: 15px; color: var(--ink2);
+  font-weight: 300; line-height: 1.65;
+}
+
+.summary-block {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.summary-block h3 {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink3);
+  margin-bottom: 20px;
+}
+
+.s-row {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.s-row:last-child { border-bottom: none; }
+.s-key { color: var(--ink2); font-weight: 300; max-width: 240px; line-height: 1.4; }
+.s-val { color: var(--ink); font-weight: 500; text-align: right; max-width: 200px; line-height: 1.4; }
+
+.btn-copy {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--ink2);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 12px 22px; border-radius: 8px;
+  cursor: pointer; transition: all 0.2s;
+  width: 100%;
+}
+
+.btn-copy:hover { border-color: var(--ink); color: var(--ink); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="label-row">
+      <div class="label-dot"></div>
+      <span class="label-text">Culture Observer · 2 тижні спостереження</span>
+    </div>
+    <h1>Яким ти <em>побачив</em><br>наш офіс?</h1>
+
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-row">
+      <span id="prog-label">01 / 08</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <!-- STEP 1: Перше враження як спостерігача -->
+  <div class="step active" id="step-1">
+    <div class="q-block">
+      <div class="q-meta">01 / 08 — Загальне сприйняття</div>
+      <p class="q-text">Яке перше слово або образ спало на думку, коли ти зайшов в офіс вперше?</p>
+      <p class="q-hint">Не аналіз — перша інтуїтивна асоціація.</p>
+      <textarea class="open-input" id="open-1" placeholder="Наприклад: «зосереджено», «жваво», «тихо», «метушливо»..."></textarea>
+    </div>
+    <div class="nav">
+      <button class="btn-next" id="next-1" onclick="goNext(1)">Далі</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Атмосфера та взаємодія (polar scale) -->
+  <div class="step" id="step-2">
+    <div class="q-block">
+      <div class="q-meta">02 / 08 — Атмосфера</div>
+      <p class="q-text">Де б ти розмістив атмосферу офісу між цими полюсами?</p>
+
+
+      <div style="display:flex;flex-direction:column;gap:24px;" id="polar-block">
+
+        <div class="polar-item" data-id="tense_relaxed">
+          <p style="font-size:14px;font-weight:500;margin-bottom:10px;color:var(--ink2)">Напруга у стосунках між людьми</p>
+          <div class="polar">
+            <button class="polar-btn" data-val="1" onclick="selectPolar('tense_relaxed',1,this)"><span class="p-num">1</span></button>
+            <button class="polar-btn" data-val="2" onclick="selectPolar('tense_relaxed',2,this)"><span class="p-num">2</span></button>
+            <button class="polar-btn" data-val="3" onclick="selectPolar('tense_relaxed',3,this)"><span class="p-num">3</span></button>
+            <button class="polar-btn" data-val="4" onclick="selectPolar('tense_relaxed',4,this)"><span class="p-num">4</span></button>
+            <button class="polar-btn" data-val="5" onclick="selectPolar('tense_relaxed',5,this)"><span class="p-num">5</span></button>
+          </div>
+          <div class="polar-ends"><span>Напружено</span><span>Розслаблено</span></div>
+        </div>
+
+        <div class="polar-item" data-id="closed_open">
+          <p style="font-size:14px;font-weight:500;margin-bottom:10px;color:var(--ink2)">Відкритість людей до нових осіб</p>
+          <div class="polar">
+            <button class="polar-btn" data-val="1" onclick="selectPolar('closed_open',1,this)"><span class="p-num">1</span></button>
+            <button class="polar-btn" data-val="2" onclick="selectPolar('closed_open',2,this)"><span class="p-num">2</span></button>
+            <button class="polar-btn" data-val="3" onclick="selectPolar('closed_open',3,this)"><span class="p-num">3</span></button>
+            <button class="polar-btn" data-val="4" onclick="selectPolar('closed_open',4,this)"><span class="p-num">4</span></button>
+            <button class="polar-btn" data-val="5" onclick="selectPolar('closed_open',5,this)"><span class="p-num">5</span></button>
+          </div>
+          <div class="polar-ends"><span>Закрито</span><span>Відкрито</span></div>
+        </div>
+
+        <div class="polar-item" data-id="formal_informal">
+          <p style="font-size:14px;font-weight:500;margin-bottom:10px;color:var(--ink2)">Тон спілкування між колегами</p>
+          <div class="polar">
+            <button class="polar-btn" data-val="1" onclick="selectPolar('formal_informal',1,this)"><span class="p-num">1</span></button>
+            <button class="polar-btn" data-val="2" onclick="selectPolar('formal_informal',2,this)"><span class="p-num">2</span></button>
+            <button class="polar-btn" data-val="3" onclick="selectPolar('formal_informal',3,this)"><span class="p-num">3</span></button>
+            <button class="polar-btn" data-val="4" onclick="selectPolar('formal_informal',4,this)"><span class="p-num">4</span></button>
+            <button class="polar-btn" data-val="5" onclick="selectPolar('formal_informal',5,this)"><span class="p-num">5</span></button>
+          </div>
+          <div class="polar-ends"><span>Формально</span><span>Неформально</span></div>
+        </div>
+
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(2)">←</button>
+      <button class="btn-next" id="next-2" disabled onclick="goNext(2)">Далі</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Темп і енергія -->
+  <div class="step" id="step-3">
+    <div class="q-block">
+      <div class="q-meta">03 / 08 — Темп і ритм</div>
+      <p class="q-text">Як би ти описав ритм роботи, який спостерігав?</p>
+      <p class="q-hint">Вибери один варіант, що найточніше відповідає побаченому.</p>
+      <div class="choices" id="choices-3">
+        <button class="choice-btn" onclick="selectChoice(3,this)">Стабільний і передбачуваний — люди працюють у схожому темпі весь день</button>
+        <button class="choice-btn" onclick="selectChoice(3,this)">Пульсуючий — видно хвилі активності й тишини</button>
+        <button class="choice-btn" onclick="selectChoice(3,this)">Постійно високий — відчуття дедлайнів і термінових задач</button>
+        <button class="choice-btn" onclick="selectChoice(3,this)">Хаотичний — важко вловити логіку, пріоритети змінюються</button>
+        <button class="choice-btn" onclick="selectChoice(3,this)">Повільний або розмірений — без видимої терміновості</button>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(3)">←</button>
+      <button class="btn-next" id="next-3" disabled onclick="goNext(3)">Далі</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Цінності в поведінці (multi-tag) -->
+  <div class="step" id="step-4">
+    <div class="q-block">
+      <div class="q-meta">04 / 08 — Цінності в дії</div>
+      <p class="q-text">Які цінності ти реально бачив у поведінці — не на плакатах, а в тому, як люди діють?</p>
+      <p class="q-hint">Вибери все, що справді помітив. Якщо нічого — не вибирай.</p>
+      <div class="tags" id="tags-4">
+        <button class="tag-btn" onclick="toggleTag(4,this)">Взаємодопомога</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Чітка ієрархія</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Автономія в рішеннях</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Орієнтація на результат</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Увага до деталей</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Повага до часу одне одного</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Відкрите висловлення думок</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Уникнення конфліктів</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Ініціативність</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Командна робота</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Індивідуальна відповідальність</button>
+        <button class="tag-btn" onclick="toggleTag(4,this)">Турбота про людей</button>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(4)">←</button>
+      <button class="btn-next" id="next-4" disabled onclick="goNext(4)">Далі</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Що виглядало НЕ так, як декларується (single choice) -->
+  <div class="step" id="step-5">
+    <div class="q-block">
+      <div class="q-meta">05 / 08 — Розрив між словом і дією</div>
+      <p class="q-text">Якщо ти помітив щось, що виглядало інакше, ніж як позиціонує себе організація, — що саме?</p>
+      <p class="q-hint">Нейтральне спостереження, не критика.</p>
+      <div class="choices" id="choices-5">
+        <button class="choice-btn" onclick="selectChoice(5,this)">Не помітив розриву — сказане збігається з побаченим</button>
+        <button class="choice-btn" onclick="selectChoice(5,this)">Декларується відкритість, але рішення приймаються вузьким колом</button>
+        <button class="choice-btn" onclick="selectChoice(5,this)">Декларується командність, але люди переважно працюють ізольовано</button>
+        <button class="choice-btn" onclick="selectChoice(5,this)">Декларується гнучкість, але процеси жорсткі</button>
+        <button class="choice-btn" onclick="selectChoice(5,this)">Декларується інноваційність, але все йде по перевіреному шляху</button>
+        <button class="choice-btn" onclick="selectChoice(5,this)">Важко сказати — не вистачило контексту</button>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(5)">←</button>
+      <button class="btn-next" id="next-5" disabled onclick="goNext(5)">Далі</button>
+    </div>
+  </div>
+
+  <!-- STEP 6: Що здивувало (multiple) -->
+  <div class="step" id="step-6">
+    <div class="q-block">
+      <div class="q-meta">06 / 08 — Несподіване</div>
+      <p class="q-text">Що в культурі офісу виявилось несподіваним — позитивно чи негативно?</p>
+      <p class="q-hint">Можна кілька. Це найцінніший зовнішній погляд.</p>
+      <div class="tags" id="tags-6">
+        <button class="tag-btn" onclick="toggleTag(6,this)">Більше відкритості, ніж очікував</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Менше ієрархії, ніж здавалось</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Вища інтенсивність роботи</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Сильна неформальна комунікація</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Більше самостійності у людей</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Чіткіші процеси, ніж здавалось ззовні</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Менше видимої координації між відділами</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Вищий рівень взаємної підтримки</button>
+        <button class="tag-btn" onclick="toggleTag(6,this)">Нічого особливо несподіваного</button>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(6)">←</button>
+      <button class="btn-next" id="next-6" disabled onclick="goNext(6)">Далі</button>
+    </div>
+  </div>
+
+  <!-- STEP 7: Порівняння з іншим досвідом -->
+  <div class="step" id="step-7">
+    <div class="q-block">
+      <div class="q-meta">07 / 08 — Порівняльний контекст</div>
+      <p class="q-text">Якщо порівняти з іншими місцями, де ти навчався або спостерігав роботу, — що тут помітно відрізняється?</p>
+      <p class="q-hint">Не треба оцінки «краще/гірше» — просто що інакше.</p>
+      <textarea class="open-input" id="open-7" placeholder="Вільний коментар..."></textarea>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(7)">←</button>
+      <button class="btn-next" onclick="goNext(7)">Далі</button>
+    </div>
+  </div>
+
+  <!-- STEP 8: Одне речення -->
+  <div class="step" id="step-8">
+    <div class="q-block">
+      <div class="q-meta">08 / 08 — Фінальне спостереження</div>
+      <p class="q-text">Якби ти мав описати культуру цього офісу одним реченням — яким воно було б?</p>
+      <p class="q-hint">Саме реченням, не списком.</p>
+      <textarea class="open-input" id="open-8" placeholder="«Місце, де...»"></textarea>
+    </div>
+    <div class="nav">
+      <button class="btn-back" onclick="goBack(8)">←</button>
+      <button class="btn-next" onclick="submitForm()">Надіслати спостереження</button>
+    </div>
+  </div>
+
+  <!-- FINISH -->
+  <div class="step" id="step-finish">
+    <div class="finish">
+      <div class="finish-header">
+        <div class="finish-tag">Зафіксовано</div>
+        <h2>Твій зовнішній погляд отримано.</h2>
+        <p>Саме такий погляд — без включеності в процес — є найціннішим. Дякуємо, що знайшов час його структурувати.</p>
+      </div>
+      <div class="summary-block">
+        <h3>Зведення відповідей</h3>
+        <div id="results-list"></div>
+      </div>
+      <button class="btn-copy" onclick="copyResults()">Скопіювати результати</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var answers = {
+  1: '', 2: {}, 3: null, 4: [], 5: null, 6: [], 7: '', 8: ''
+};
+var TOTAL = 8;
+
+var polarDone = { tense_relaxed: false, closed_open: false, formal_informal: false };
+
+var labels = {
+  1: 'Перша асоціація',
+  '2_tense_relaxed': 'Напруга (1=напружено / 5=розслаблено)',
+  '2_closed_open': 'Відкритість (1=закрито / 5=відкрито)',
+  '2_formal_informal': 'Тон (1=формально / 5=неформально)',
+  3: 'Ритм роботи',
+  4: 'Цінності в поведінці',
+  5: 'Розрив декларація / дія',
+  6: 'Що здивувало',
+  7: 'Порівняння з іншим досвідом',
+  8: 'Офіс одним реченням'
+};
+
+function updateProgress(step) {
+  var pct = Math.round(((step - 1) / TOTAL) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = '0' + step + ' / 0' + TOTAL;
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function goNext(step) {
+  document.getElementById('step-' + step).classList.remove('active');
+  var next = step + 1;
+  if (next > TOTAL) {
+    document.getElementById('step-finish').classList.add('active');
+    renderResults();
+    document.getElementById('prog-label').textContent = 'Готово';
+    document.getElementById('prog-pct').textContent = '100%';
+    document.getElementById('prog-fill').style.width = '100%';
+  } else {
+    document.getElementById('step-' + next).classList.add('active');
+    updateProgress(next);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack(step) {
+  document.getElementById('step-' + step).classList.remove('active');
+  document.getElementById('step-' + (step - 1)).classList.add('active');
+  updateProgress(step - 1);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectPolar(id, val, btn) {
+  answers[2][id] = val;
+  var group = btn.closest('.polar-item');
+  group.querySelectorAll('.polar-btn').forEach(function(b) { b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  polarDone[id] = true;
+  var allDone = polarDone.tense_relaxed && polarDone.closed_open && polarDone.formal_informal;
+  document.getElementById('next-2').disabled = !allDone;
+}
+
+function selectChoice(step, btn) {
+  answers[step] = btn.textContent.trim();
+  var container = document.getElementById('choices-' + step);
+  container.querySelectorAll('.choice-btn').forEach(function(b) { b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  var nb = document.getElementById('next-' + step);
+  if (nb) nb.disabled = false;
+}
+
+function toggleTag(step, btn) {
+  var txt = btn.textContent.trim();
+  btn.classList.toggle('selected');
+  if (btn.classList.contains('selected')) {
+    answers[step].push(txt);
+  } else {
+    answers[step] = answers[step].filter(function(t) { return t !== txt; });
+  }
+  var nb = document.getElementById('next-' + step);
+  if (nb) nb.disabled = answers[step].length === 0;
+}
+
+function submitForm() {
+  answers[7] = document.getElementById('open-7').value || '—';
+  answers[8] = document.getElementById('open-8').value || '—';
+
+  var payload = {
+    q1: answers[1],
+    tense_relaxed: answers[2].tense_relaxed || '',
+    closed_open: answers[2].closed_open || '',
+    formal_informal: answers[2].formal_informal || '',
+    q3: answers[3],
+    q4: Array.isArray(answers[4]) ? answers[4].join(', ') : (answers[4] || ''),
+    q5: answers[5],
+    q6: Array.isArray(answers[6]) ? answers[6].join(', ') : (answers[6] || ''),
+    q7: answers[7],
+    q8: answers[8]
+  };
+
+  fetch('https://script.google.com/macros/s/AKfycbx9AzWaFKiu61eiuSzFBc82zhashJZ5vxZmAmpOYP-DLfqEH-SPQIaZIGpwmb6Ms5So/exec', {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(function(err) { console.error('Submit error:', err); });
+
+  goNext(8);
+}
+
+function renderResults() {
+  var el = document.getElementById('results-list');
+  el.innerHTML = '';
+  var rows = [
+    [labels[1], answers[1] || '—'],
+    [labels['2_tense_relaxed'], (answers[2].tense_relaxed || '—') + ' / 5'],
+    [labels['2_closed_open'], (answers[2].closed_open || '—') + ' / 5'],
+    [labels['2_formal_informal'], (answers[2].formal_informal || '—') + ' / 5'],
+    [labels[3], answers[3] || '—'],
+    [labels[4], answers[4].length ? answers[4].join(', ') : '—'],
+    [labels[5], answers[5] || '—'],
+    [labels[6], answers[6].length ? answers[6].join(', ') : '—'],
+    [labels[7], answers[7] || '—'],
+    [labels[8], answers[8] || '—']
+  ];
+  rows.forEach(function(r) {
+    el.innerHTML += '<div class="s-row"><span class="s-key">' + r[0] + '</span><span class="s-val">' + r[1] + '</span></div>';
+  });
+}
+
+function copyResults() {
+  var text = 'Culture Observer — Результати спостереження\n\n';
+  var rows = [
+    [labels[1], answers[1] || '—'],
+    [labels['2_tense_relaxed'], (answers[2].tense_relaxed || '—') + '/5'],
+    [labels['2_closed_open'], (answers[2].closed_open || '—') + '/5'],
+    [labels['2_formal_informal'], (answers[2].formal_informal || '—') + '/5'],
+    [labels[3], answers[3] || '—'],
+    [labels[4], answers[4].length ? answers[4].join(', ') : '—'],
+    [labels[5], answers[5] || '—'],
+    [labels[6], answers[6].length ? answers[6].join(', ') : '—'],
+    [labels[7], answers[7] || '—'],
+    [labels[8], answers[8] || '—']
+  ];
+  rows.forEach(function(r) { text += r[0] + ': ' + r[1] + '\n'; });
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.querySelector('.btn-copy');
+    var orig = btn.textContent;
+    btn.textContent = 'Скопійовано ✓';
+    setTimeout(function() { btn.textContent = orig; }, 2000);
+  });
+}
+
+// init
+updateProgress(1);
+document.getElementById('next-1').disabled = false;
+document.getElementById('open-1').addEventListener('input', function() {
+  answers[1] = this.value;
+});
+document.getElementById('open-7').addEventListener('input', function() {
+  answers[7] = this.value;
+});
+document.getElementById('open-8').addEventListener('input', function() {
+  answers[8] = this.value;
+});
+</script>
+</body>
+</html>
